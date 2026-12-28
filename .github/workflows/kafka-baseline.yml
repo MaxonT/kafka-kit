@@ -1,0 +1,23 @@
+name: kafka-baseline-regression
+on:
+  push:
+    branches: ['tmp/ci-*']
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Confirm new flag fails before fix
+        shell: bash
+        run: |
+          set +e
+          go test ./cmd/topicmappr/commands -run '^TestRebuildBrokerMetadataFlags$' -count=1 > /tmp/regression.log 2>&1
+          status=$?
+          set -e
+          cat /tmp/regression.log
+          test "$status" -ne 0
+          grep -F 'unknown flag: --use-broker-meta' /tmp/regression.log
