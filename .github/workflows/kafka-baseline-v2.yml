@@ -1,0 +1,27 @@
+name: kafka-baseline-regression-v2
+on:
+  push:
+    branches: ['tmp/ci-*']
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Confirm both regression tests fail before fix
+        shell: bash
+        run: |
+          set +e
+          go test ./cmd/topicmappr/commands -run '^TestRebuildBrokerMetadataFlags$' -count=1 > /tmp/flags.log 2>&1
+          flags_status=$?
+          go test ./cmd/topicmappr/commands -run '^TestRebuildStorageRequiresBrokerMetadata$' -count=1 > /tmp/storage.log 2>&1
+          storage_status=$?
+          set -e
+          cat /tmp/flags.log /tmp/storage.log
+          test "$flags_status" -ne 0
+          test "$storage_status" -ne 0
+          grep -F 'unknown flag: --use-broker-meta' /tmp/flags.log
+          grep -F -- '--placement=storage requires --use-meta=true' /tmp/storage.log
