@@ -30,7 +30,10 @@ func init() {
 	rebuildCmd.Flags().String("topics", "", "Rebuild topics (comma delim. list) by lookup in ZooKeeper")
 	rebuildCmd.Flags().String("topics-exclude", "", "Exclude topics")
 	rebuildCmd.Flags().String("map-string", "", "Rebuild a partition map provided as a string literal")
-	rebuildCmd.Flags().Bool("use-meta", true, "Use broker metadata in placement constraints")
+	var useBrokerMeta bool
+	rebuildCmd.Flags().BoolVar(&useBrokerMeta, "use-broker-meta", true, "Use broker metadata in placement constraints")
+	rebuildCmd.Flags().BoolVar(&useBrokerMeta, "use-meta", true, "Use broker metadata in placement constraints")
+	rebuildCmd.Flags().MarkDeprecated("use-meta", "use --use-broker-meta instead")
 	rebuildCmd.Flags().String("out-path", "", "Path to write output map files to")
 	rebuildCmd.Flags().String("out-file", "", "If defined, write a combined map of all topics to a file")
 	rebuildCmd.Flags().Bool("force-rebuild", false, "Forces a complete map rebuild")
@@ -106,7 +109,7 @@ func rebuildParamsFromCmd(cmd *cobra.Command) (params rebuildParams) {
 	params.topics = strings.Split(topics, ",")
 	topicsExclude, _ := cmd.Flags().GetString("topics-exclude")
 	params.topicsExclude = topicRegex(topicsExclude)
-	useMetadata, _ := cmd.Flags().GetBool("use-meta")
+	useMetadata, _ := cmd.Flags().GetBool("use-broker-meta")
 	params.useMetadata = useMetadata
 	chunkStepSize, _ := cmd.Flags().GetInt("chunk-step-size")
 	params.chunkStepSize = chunkStepSize
